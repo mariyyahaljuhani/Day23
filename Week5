@@ -1,0 +1,48 @@
+"""
+Day 23 Activity: Polynomial Features
+Tasks:
+1) Load regression dataset
+2) Add polynomial features (degrees 1,2,5)
+3) Compare model fits or visualize predictions
+"""
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+
+# 1) Load data
+df = pd.read_csv("data/day23_poly.csv")
+
+X = df[['x']].values
+y = df['y'].values
+
+# Generate smooth curve for plotting
+X_range = np.linspace(X.min(), X.max(), 300).reshape(-1, 1)
+
+degrees = [1, 2, 5]
+
+plt.scatter(X, y, color='black', label='Data')
+
+for degree in degrees:
+    # 2) Add polynomial features
+    poly = PolynomialFeatures(degree=degree)
+    X_poly = poly.fit_transform(X)
+    X_range_poly = poly.transform(X_range)
+    
+    # Fit model
+    model = LinearRegression()
+    model.fit(X_poly, y)
+    
+    # Predict
+    y_pred = model.predict(X_range_poly)
+    
+    # 3) Plot predictions
+    plt.plot(X_range, y_pred, label=f'Degree {degree}')
+
+plt.legend()
+plt.title("Polynomial Regression Comparison")
+plt.xlabel("X")
+plt.ylabel("y")
+plt.show()
